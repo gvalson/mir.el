@@ -185,6 +185,7 @@ order to manually select the priority, call this command with
       (if mir-topic-minor-mode
           (progn
             (mir--add-extract text prefix)
+            ;; TODO surround, link note, etc here
             (mir--extract-lower-parent-priority
              (car mir--current-topic)
              (nth 1 mir--current-topic)))
@@ -639,8 +640,6 @@ result via `mir--randomize-queue'."
       (user-error "Download failed with error %s" dl-error)
     (message url)))
 
-;; (mir-import-webpage-html "https://supermemo.guru")
-
 (defun mir-import-webpage-html (url)
   "Import webpage located at URL as a plain HTML file. May not include any
 CSS, fonts or other media."
@@ -679,10 +678,8 @@ single-file command."
       (mapconcat 'identity mir-singlefile-args " ")
       " "
       url))
-    ;; find the downloaded file and import
+    ;; TODO find the downloaded file and import
     ))
-
-;; (mir-import-webpage-singlefile "https://test.url")
 
 ;;;;; Private
 
