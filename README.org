@@ -287,12 +287,16 @@ I've also started writing about incremental reading on my website:
 
 * Alternative Software for Incremental Reading
 
-If neither SuperMemo nor mir are your cup of tea, you can get at least
-some features of incremental reading with these tools:
+If neither SuperMemo nor mir are your cup of tea, you may want to try
+these tools:
 
-1. [[https://www.remnote.com/][RemNote]] with the [[https://github.com/bjsi/incremental-everything][incremental-everything]] plugin.
-2. https://dendro.cloud/
-3. [[https://apps.ankiweb.net/][Anki]] with this add-on: https://github.com/tvhong/incremental-reading
+1. [[https://apps.ankiweb.net/][Anki]] with the [[https://github.com/BaskovicP/Incremento/][Incremento]] add-on.
+2. [[https://github.com/ambercrew/amber][Amber]].
+3. [[https://freememo.net/][FreeMemo]].
+4. [[https://mycel-project.com/mycelium/index.html][Mycelium]].
+5. [[https://www.remnote.com/][RemNote]] with the [[https://github.com/bjsi/incremental-everything][incremental-everything]] plugin.
+6. https://dendro.cloud/.
+7. [[https://www.increader.com/][Increader]].
 
 * Credits
 
