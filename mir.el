@@ -2,7 +2,7 @@
 
 ;; Author: Giorgi Gvalia <gvalia@pm.me>
 ;; Version: 0.1-pre
-;; Package-Requires: ((emacs "29.1") denote denote-sequence)
+;; Package-Requires: ((emacs "29.1") (denote "0") (denote-sequence "0"))
 ;; Keywords: incremental-reading srs anki supermemo
 
 ;; This file is not part of GNU Emacs.
