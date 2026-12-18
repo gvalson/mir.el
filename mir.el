@@ -249,6 +249,8 @@ order to manually select the priority, call this command with
     (mir-import-webpage-singlefile url))
    ((eq mir-save-webpage-as 'txt)
     (mir-import-webpage-txt url))
+   ((eq mir-save-webpage-as 'org)
+    (mir-import-webpage-org url))
    (t
     (user-error "`mir-save-webpage-as' has an invalid value, aborting."))))
 
@@ -662,6 +664,18 @@ CSS, fonts or other media."
          (mir-ask-for-priority)
          (buffer-substring-no-properties title-beg title-end)
          ".html")))))
+
+(defun mir-import-webpage-org (url)
+  "Import a webpage at URL as an org file via `org-web-tools' and `pandoc'"
+  (unless (and (require 'org-web-tools nil t)
+               (executable-find "pandoc"))
+    (user-error "`mir-import-webpage-org' requires `org-web-tools' emacs package and `pandoc' system package"))
+  (let* ((text (org-web-tools--url-as-readable-org url))
+         (title (save-match-data (cdr (org-web-tools--read-org-bracket-link text)))))
+    (mir-import text
+                (mir-ask-for-priority)
+                (read-string "Name for topic: " title)
+                ".org")))
 
 (defcustom mir-singlefile-args '()
   "A list of arguments for single-file-cli for saving web pages to mir."
