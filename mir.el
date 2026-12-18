@@ -2,7 +2,7 @@
 
 ;; Author: Giorgi Gvalia <gvalia@pm.me>
 ;; Version: 0.1-pre
-;; Package-Requires: ((emacs "29.1") denote denote-sequence)
+;; Package-Requires: ((emacs "29.1") (denote "0") (denote-sequence "0"))
 ;; Keywords: incremental-reading srs anki supermemo
 
 ;; This file is not part of GNU Emacs.
@@ -873,7 +873,7 @@ leading period."
          (denote-id-regexp mir--denote-id-regexp)
          (topic-file-path (denote-get-path-by-id id))
          (old-keywords (denote-extract-keywords-from-path topic-file-path))
-         (new-keywords (add-to-list 'old-keywords "archive")))
+         (new-keywords (cl-pushnew "archive" old-keywords)))
     (denote-rename-file topic-file-path
                         'keep-current
                         new-keywords
