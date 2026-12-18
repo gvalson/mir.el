@@ -2,7 +2,7 @@
 
 ;; Author: Giorgi Gvalia <gvalia@pm.me>
 ;; Version: 0.1-pre
-;; Package-Requires: ((emacs "29.1") denote denote-sequence)
+;; Package-Requires: ((emacs "29.1") (denote "0") (denote-sequence "0"))
 ;; Keywords: incremental-reading srs anki supermemo
 
 ;; This file is not part of GNU Emacs.
@@ -144,7 +144,8 @@ images, styling and all else. Requires single-file-cli.
 plaintext file."
   :type '(choice (const :tag "HTML File" html)
                 (const :tag "HTML via SingleFile" singlefile)
-                (const :tag "Plain text" txt)))
+                (const :tag "Plain text" txt)
+                (const :tag "org" org)))
 
 ;;;; Variables
 
@@ -237,20 +238,23 @@ order to manually select the priority, call this command with
            (id (denote-retrieve-filename-identifier new-new-file-name)))
       (mir--add-topic-to-db id priority title))))
 
-(defun mir-import-url (url)
+(defun mir-import-url (url &optional arg)
   "Import URL into mir as a new topic."
-  (interactive "sURL: ")
+  (interactive "sURL: \nP")
   (unless (org-url-p url)
     (user-error "Invalid URL, check for typos and try again."))
-  (cond
-   ((eq mir-save-webpage-as 'html)
-    (mir-import-webpage-html url))
-   ((eq mir-save-webpage-as 'singlefile)
-    (mir-import-webpage-singlefile url))
-   ((eq mir-save-webpage-as 'txt)
-    (mir-import-webpage-txt url))
-   (t
-    (user-error "`mir-save-webpage-as' has an invalid value, aborting."))))
+  (let* ((choices (mapcar (lambda (el) (car (last el)))
+                          (cdr (get 'mir-save-webpage-as 'custom-type))))
+         (save-as (if arg
+                      (intern (completing-read "Import as: " choices nil t nil nil))
+                    mir-save-webpage-as )))
+    (cl-case save-as
+     (html (mir-import-webpage-html url))
+     (singlefile (mir-import-webpage-singlefile url))
+     (txt (mir-import-webpage-txt url))       ; txt is not implemented
+     (org (mir-import-webpage-org url))
+     (otherwise
+      (user-error "`mir-save-webpage-as' has an invalid value, aborting.")))))
 
 ;;;###autoload
 (defun mir-read ()
@@ -662,6 +666,18 @@ CSS, fonts or other media."
          (mir-ask-for-priority)
          (buffer-substring-no-properties title-beg title-end)
          ".html")))))
+
+(defun mir-import-webpage-org (url)
+  "Import a webpage at URL as an org file via `org-web-tools' and `pandoc'"
+  (unless (and (require 'org-web-tools nil t)
+               (executable-find "pandoc"))
+    (user-error "`mir-import-webpage-org' requires `org-web-tools' emacs package and `pandoc' system package"))
+  (let* ((text (org-web-tools--url-as-readable-org url))
+         (title (save-match-data (cdr (org-web-tools--read-org-bracket-link text)))))
+    (mir-import text
+                (mir-ask-for-priority)
+                (read-string "Name for topic: " title)
+                ".org")))
 
 (defcustom mir-singlefile-args '()
   "A list of arguments for single-file-cli for saving web pages to mir."
