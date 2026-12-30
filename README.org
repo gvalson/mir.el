@@ -263,7 +263,7 @@ to the queue immediately.
 ** Be careful with what you read in mir
 
 Using mir to read some specific material eventually results in you
-seeing it many times. This can be both benefitial and detrimental and
+seeing it many times. This can be both beneficial and detrimental and
 that depends on your relationship with the material. If you find the
 material incomprehensible, boring, too heavy or generally unsuitable
 to your present needs, mir will amplify these feelings tenfold by
