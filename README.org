@@ -203,6 +203,29 @@ parameters and queries the mir database. Here's some example code:
                          "SELECT * FROM topics WHERE archived = 0 AND priority > 50;")))
 #+end_src
 
+** *Experimental*: Subset Reviews
+
+Open =mir-archive-directory= in =dired= and use its marking
+functionality (such as =dired-mark-files-regexp=) to mark a subset of
+topics that you want to review. Then, invoke the command
+=mir-dired-subset-review=. This will filter your current review queue
+to only include the files you marked (with the exception of archived
+topics) and start the review process. To finish the subset review
+before the queue is exhausted, make sure to invoke
+=mir-cancel-subset-review=, otherwise the next review will still be
+from the subset you're going through.
+
+If you've configured a =.dir-locals.el= file in your mir directory to
+set =denote-directory= (example of which is given below), you can also
+use the =denote-sort-dired= command to generate the =dired= buffer for
+you.
+
+Example of =.dir-locals.el= file:
+
+#+begin_src elisp
+((nil . ((denote-directory . "~/Documents/mir"))))
+#+end_src
+
 ** Keeping track of extracts and parents
 
 If you find yourself reading an extract and wanting to look at the

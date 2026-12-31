@@ -152,6 +152,9 @@ plaintext file."
 (defvar mir-queue '()
   "The queue for topics to be read.")
 
+(defvar mir-subset-queue '()
+  "The queue for a selected subset of topics to be read.")
+
 (defvar mir--current-topic '()
   "The topic that's under review as of right now. mir uses this variable to
 keep track of which topic should be affected by operations")
@@ -277,29 +280,55 @@ If no new topic is available, a user error is thrown indicating so."
       (mir--do-topic-review-db mir--current-topic))
     (mir-show-next-topic)))
 
-(defun mir-subset-review ()
-  ;; NOTE: Maybe I should implement everything in a minor mode for the
-  ;; queue major mode and have this thing be a shortcut to turn on the
-  ;; minor mode and get to the queue.
-  "Interactively select a subset of the current queue for reviewing."
+;; This is experimental for now.
+(defun mir-dired-subset-review ()
+  "Review marked files in the `mir-archive-directory' dired buffer,
+provided that they are not archived."
   (interactive)
-  (switch-to-buffer "*mir-subset*")
-  ;; TODO: just rewrite this whole thing :weary-face:
-  (let (;(files (directory-files mir-archive-directory nil denote-date-identifier-regexp nil))
-        (queue-ids (mapcar
-                    (lambda (q) (seq-first q))
-                    mir-queue)))
-    ;; (mapcar (lambda (f)
-    ;;           (insert f)
-    ;;           (insert "\n")) files)
-    (mapcar (lambda (q) (insert q) (insert "\n")) queue-ids)
-    ))
+  (unless (string-equal
+           (expand-file-name default-directory)
+           (expand-file-name mir-archive-directory))
+    (user-error
+     "Mir subset review: you must be located in `mir-archive-directory' (%s)!"
+     mir-archive-directory))
+  (let* (
+         (non-archive-filter (lambda (fn)
+                               (let ((case-fold-search nil)
+                                     (kws (denote-extract-keywords-from-path fn))
+                                     (archivedp (member "archive" kws))))
+                               (not archivedp)))
+         (marked (dired-get-marked-files 'no-dir
+                                        'marked
+                                        nil
+                                        non-archive-filter
+                                        "Mir subset review: no files marked."))
+         (denote-id-regexp mir--denote-id-regexp)
+         (ids (mapcar (lambda (f) (denote-retrieve-filename-identifier f))
+                      marked))
+         ;; TODO: this only works for items that are already a part of
+         ;; the queue. If they're not scheduled for today, we should
+         ;; get their info from the database instead.
+         (subset-queue (seq-filter
+                        (lambda (qitem)
+                          (member (car qitem) ids))
+                                 mir-queue)))
+    ;; TODO: Sort the subset queue by one field or another.
+    (unless subset-queue
+      (user-error "The selected subset is not viable for review, all items are archived!"))
+    (setq mir-subset-queue subset-queue)
+    (mir-read)))
 
-;; TODO: in `mir-queue-next' which is invoked when we go to the next
-;; topic, the queue is automatically refreshed which calls the query
-;; function. This is a no-go when we're doing subset review, as the
-;; queue will get populated by non-subset topics. This is an active
-;; problem.
+(defun mir-cancel-subset-review ()
+  "Cancel the current subset review and hide the current topic buffer if there
+are still more topics left to review if the subset."
+  (interactive)
+  (if (and mir-topic-minor-mode
+           mir-subset-queue)
+      (bury-buffer))
+  (setq mir-subset-queue nil)
+  (setq mir--current-topic nil)
+  (mir-update-queue)
+  (message "Mir: subset review cancelled."))
 
 (defun mir-dismiss-current-topic ()
   "Dismiss the current topic. The dismissed topic will no longer be
@@ -659,9 +688,13 @@ result via `mir--randomize-queue'."
 
 (defun mir-queue-next ()
   "Return the next item in the queue or nil otherwise."
-  (mir-update-queue)
-  (when mir-queue
-      (pop mir-queue)))
+  ;; Only update the queue when we're not doing a subset review.
+  (unless mir-subset-queue
+    (mir-update-queue))
+  (if mir-subset-queue
+      (pop mir-subset-queue)
+    (when mir-queue
+      (pop mir-queue))))
 
 (defun mir--webpage-html-callback (status url dir)
   (if-let* ((dl-error (plist-get status :error)))
