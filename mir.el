@@ -277,6 +277,30 @@ If no new topic is available, a user error is thrown indicating so."
       (mir--do-topic-review-db mir--current-topic))
     (mir-show-next-topic)))
 
+(defun mir-subset-review ()
+  ;; NOTE: Maybe I should implement everything in a minor mode for the
+  ;; queue major mode and have this thing be a shortcut to turn on the
+  ;; minor mode and get to the queue.
+  "Interactively select a subset of the current queue for reviewing."
+  (interactive)
+  (switch-to-buffer "*mir-subset*")
+  ;; TODO: just rewrite this whole thing :weary-face:
+  (let (;(files (directory-files mir-archive-directory nil denote-date-identifier-regexp nil))
+        (queue-ids (mapcar
+                    (lambda (q) (seq-first q))
+                    mir-queue)))
+    ;; (mapcar (lambda (f)
+    ;;           (insert f)
+    ;;           (insert "\n")) files)
+    (mapcar (lambda (q) (insert q) (insert "\n")) queue-ids)
+    ))
+
+;; TODO: in `mir-queue-next' which is invoked when we go to the next
+;; topic, the queue is automatically refreshed which calls the query
+;; function. This is a no-go when we're doing subset review, as the
+;; queue will get populated by non-subset topics. This is an active
+;; problem.
+
 (defun mir-dismiss-current-topic ()
   "Dismiss the current topic. The dismissed topic will no longer be
 featured in reviews anymore and its corresponding file will have
